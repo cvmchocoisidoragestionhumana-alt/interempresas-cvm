@@ -134,8 +134,8 @@
         <div class="campo"><label>Tipo de sangre</label>
           <select id="f_sangre"><option value="">—</option><option>O+</option><option>O−</option><option>A+</option><option>A−</option><option>B+</option><option>B−</option><option>AB+</option><option>AB−</option></select></div>
         <div class="campo"><label>Email</label><input id="f_email" type="email" placeholder="correo@cvm.gob.ve"></div>
-        <div class="campo"><label>Operadora</label>
-          <select id="f_operadora"><option value="">—</option><option>Movistar</option><option>Digitel</option><option>Movilnet</option></select></div>
+        <div class="campo"><label>Sede</label>
+          <select id="f_operadora"><option value="">—</option><option>Planta Choco</option><option>Las Vainitas</option><option>Mina Isidora</option><option>Santa Bárbara</option><option>Región Bolívar</option></select></div>
         <div class="campo"><label>Teléfono Móvil <span class="req">*</span></label><input id="f_telefono" type="tel" placeholder="04XX-XXXXXXX"></div>
         <div class="campo"><label>Talla Superior</label>
           <select id="f_tsup"><option value="">—</option><option>XS</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>XXL</option><option>XXXL</option></select></div>
@@ -422,7 +422,7 @@ function recargarRRHH(){
 }
 
 /* ====== EXPORTAR CSV ====== */
-const COLS=[['disciplina','Disciplina'],['tipo','Tipo de Persona'],['nombres','Nombres'],['apellidos','Apellidos'],['cedula','Cedula'],['genero','Género'],['nacimiento','Fecha de nacimiento'],['ingreso','Fecha Ingreso'],['sangre','T. Sangre'],['email','Email'],['operadora','Operadora'],['telefono','Teléfono Móvil'],['tsup','Talla Superior'],['tinf','Talla Inferior'],['tzap','Talla Zapatos'],['unidad','Unidad/Gerencia/Cargo'],['jefe','Jefe Inmediato'],['categoria','Categoria']];
+const COLS=[['disciplina','Disciplina'],['tipo','Tipo de Persona'],['nombres','Nombres'],['apellidos','Apellidos'],['cedula','Cedula'],['genero','Género'],['nacimiento','Fecha de nacimiento'],['ingreso','Fecha Ingreso'],['sangre','T. Sangre'],['email','Email'],['operadora','Sede'],['telefono','Teléfono Móvil'],['tsup','Talla Superior'],['tinf','Talla Inferior'],['tzap','Talla Zapatos'],['unidad','Unidad/Gerencia/Cargo'],['jefe','Jefe Inmediato'],['categoria','Categoria']];
 function aCSV(lista){
   const sep=';'; // Excel español
   let txt=COLS.map(c=>c[1]).join(sep)+'\r\n';
