@@ -14,6 +14,16 @@
   }
   *{box-sizing:border-box;margin:0;padding:0}
   body{font-family:'Segoe UI',system-ui,Arial,sans-serif;background:var(--papel);color:var(--tinta);line-height:1.5}
+  /* Pantalla de clave */
+  .gate{position:fixed;inset:0;background:linear-gradient(140deg,var(--tinta),var(--acero));display:flex;align-items:center;justify-content:center;z-index:1000;padding:20px}
+  .gate-card{background:#fff;border-radius:16px;padding:36px 30px;max-width:380px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+  .gate-escudo{width:60px;height:60px;font-size:22px;margin:0 auto 16px}
+  .gate-card h2{font-size:20px;color:var(--tinta);margin-bottom:6px}
+  .gate-card p{font-size:13px;color:var(--gris);margin-bottom:20px}
+  .gate-card input{width:100%;padding:12px 14px;border:1px solid var(--linea);border-radius:9px;font-size:15px;text-align:center;margin-bottom:12px;font-family:inherit}
+  .gate-card input:focus{outline:none;border-color:var(--bronce);box-shadow:0 0 0 3px var(--bronce-claro)}
+  .gate-card .btn{width:100%}
+  .gate-error{color:var(--rojo);font-size:12.5px;font-weight:600;min-height:18px;margin-bottom:8px}
   .wrap{max-width:1100px;margin:0 auto;padding:0 16px}
 
   header{background:linear-gradient(120deg,var(--tinta),var(--acero));color:#fff;padding:22px 0 18px;border-bottom:4px solid var(--bronce)}
@@ -71,6 +81,13 @@
   .pill-master{background:#efe3f2;color:#6b2c63}
   .pill-senior{background:#f2ebe3;color:#6b4a2c}
   .pill-gran{background:#e3f2ef;color:#2c6b5f}
+  .rol-jugador{background:#dceefb;color:#1a5a8a}
+  .rol-delegado{background:#fbeede;color:#9a5e1a}
+  .deleg-destacado{display:flex;align-items:center;gap:12px;background:var(--bronce-claro);border:1px solid #e3d3a8;border-left:4px solid var(--bronce);border-radius:9px;padding:12px 16px;margin-bottom:14px}
+  .deleg-destacado.sin{background:#fff7e6;border-color:#f0d9a0;border-left-color:#e0a93f}
+  .deleg-destacado .ico{font-size:22px}
+  .deleg-destacado .rotulo{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:#8a6d2a;font-weight:700}
+  .deleg-destacado .nombre{display:block;font-size:14.5px;font-weight:700;color:var(--tinta);margin-top:1px}
   .vacio{text-align:center;color:var(--gris);padding:34px;font-size:13.5px}
 
   .resumen{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:18px}
@@ -96,6 +113,20 @@
 </style>
 </head>
 <body>
+
+<!-- ============ PANTALLA DE CLAVE ============ -->
+<div id="loginGate" class="gate">
+  <div class="gate-card">
+    <div class="escudo gate-escudo">CVM</div>
+    <h2>Juegos Interempresas 2026</h2>
+    <p>Acceso para delegados. Introduce la clave para continuar.</p>
+    <input id="claveInput" type="password" placeholder="Clave de acceso" onkeydown="if(event.key==='Enter')validarClave()">
+    <div id="claveError" class="gate-error"></div>
+    <button class="btn btn-primario" onclick="validarClave()">Entrar</button>
+  </div>
+</div>
+
+<div id="appContenido" style="display:none">
 <header>
   <div class="wrap">
     <div class="escudo">CVM</div>
@@ -127,6 +158,8 @@
       <div id="alertaForm" class="alerta"></div>
 
       <div class="grid">
+        <div class="campo"><label>Rol <span class="req">*</span></label>
+          <select id="f_rol"><option value="">—</option><option>Jugador</option><option>Delegado/Técnico</option></select></div>
         <div class="campo"><label>Tipo de Persona <span class="req">*</span></label>
           <select id="f_tipo"><option value="">—</option><option>Trabajador Fijo</option><option>Contratado</option><option>Jubilado</option></select></div>
         <div class="campo"><label>Nombres <span class="req">*</span></label><input id="f_nombres" type="text"></div>
@@ -164,7 +197,7 @@
       <div class="tabla-wrap">
         <table id="tablaDeleg">
           <thead><tr>
-            <th>#</th><th>Nombres y Apellidos</th><th>Cédula</th><th>Género</th><th>Nacimiento</th><th>Categoría</th><th>Teléfono</th><th>Unidad/Gerencia</th><th></th>
+            <th>#</th><th>Nombres y Apellidos</th><th>Cédula</th><th>Rol</th><th>Género</th><th>Nacimiento</th><th>Categoría</th><th>Teléfono</th><th>Unidad/Gerencia</th><th></th>
           </tr></thead>
           <tbody id="cuerpoDeleg"></tbody>
         </table>
@@ -188,10 +221,11 @@
         <select id="filtroCat" onchange="recargarRRHH()"><option value="">Todas las categorías</option><option>Libre</option><option>Máster</option><option>Senior</option><option>Gran Senior</option></select>
         <input id="filtroTexto" type="text" placeholder="Buscar nombre o cédula…" oninput="recargarRRHH()">
       </div>
+      <div id="delegadoDestacado"></div>
       <div class="tabla-wrap">
         <table id="tablaRRHH">
           <thead><tr>
-            <th>#</th><th>Disciplina</th><th>Nombres y Apellidos</th><th>Cédula</th><th>Género</th><th>Categoría</th><th>Tipo</th><th>Teléfono</th><th>Email</th><th>Unidad/Gerencia</th><th></th>
+            <th>#</th><th>Disciplina</th><th>Nombres y Apellidos</th><th>Cédula</th><th>Rol</th><th>Género</th><th>Categoría</th><th>Tipo</th><th>Teléfono</th><th>Email</th><th>Unidad/Gerencia</th><th></th>
           </tr></thead>
           <tbody id="cuerpoRRHH"></tbody>
         </table>
@@ -209,8 +243,24 @@
 </main>
 
 <footer>Juegos Interempresas CVM 2026 · Coordinación de Gestión Humana</footer>
+</div><!-- fin appContenido -->
 
 <script>
+/* ====== CLAVE DE ACCESO ====== */
+const CLAVE_DELEGADOS = 'juegoscvm2026';
+function validarClave(){
+  const val=document.getElementById('claveInput').value.trim();
+  const err=document.getElementById('claveError');
+  if(val.toLowerCase()===CLAVE_DELEGADOS){
+    document.getElementById('loginGate').style.display='none';
+    document.getElementById('appContenido').style.display='block';
+  }else{
+    err.textContent='Clave incorrecta. Inténtalo de nuevo.';
+    document.getElementById('claveInput').value='';
+    document.getElementById('claveInput').focus();
+  }
+}
+
 /* ====== DATOS ====== */
 const DISCIPLINAS = ['AJEDREZ','ATLETISMO','BÉISBOL 5','BOLAS CRIOLLAS','DOMINÓ','LA VOZ','FÚTBOL CAMPO','FÚTBOL DE SALÓN','POOL','SÓFTBOL','TENIS DE MESA','TRUCO','VOLEIBOL DE SALA','VOLEIBOL DE ARENA'];
 
@@ -315,17 +365,32 @@ function agregarParticipante(){
     return;
   }
   const disc=document.getElementById('disciplinaDeleg').value;
-  const req={f_tipo:'Tipo de persona',f_nombres:'Nombres',f_apellidos:'Apellidos',f_cedula:'Cédula',f_genero:'Género',f_nacimiento:'Fecha de nacimiento',f_telefono:'Teléfono',f_unidad:'Unidad/Gerencia'};
+  const req={f_rol:'Rol',f_tipo:'Tipo de persona',f_nombres:'Nombres',f_apellidos:'Apellidos',f_cedula:'Cédula',f_genero:'Género',f_nacimiento:'Fecha de nacimiento',f_telefono:'Teléfono',f_unidad:'Unidad/Gerencia'};
   for(const [id,nom] of Object.entries(req)){
     if(!document.getElementById(id).value.trim()){alerta('Falta: '+nom,'err');return;}
   }
   const ced=document.getElementById('f_cedula').value.trim();
-  if(DB.some(p=>p.cedula===ced && p.disciplina===disc)){alerta('Esta cédula ya está inscrita en '+disc,'err');return;}
+  const rol=document.getElementById('f_rol').value;
+
+  // Ya inscrito en ESTA misma disciplina (cualquier rol)
+  if(DB.some(p=>p.cedula===ced && p.disciplina===disc)){
+    alerta('Esta cédula ya está inscrita en '+disc,'err');return;
+  }
+  // Regla: 1 disciplina como Jugador y 1 como Delegado/Técnico
+  const mismosRol=DB.filter(p=>p.cedula===ced && (p.rol||'Jugador')===rol);
+  if(mismosRol.length>0){
+    if(rol==='Jugador'){
+      alerta('Esta cédula ya está inscrita como JUGADOR en '+mismosRol[0].disciplina+'. Un jugador solo puede estar en una disciplina.','err');return;
+    }else{
+      alerta('Esta cédula ya figura como '+rol+' en '+mismosRol[0].disciplina+'. Solo puede serlo en una disciplina.','err');return;
+    }
+  }
   const edad=edadAl(document.getElementById('f_nacimiento').value);
   if(edad<18){alerta('El participante debe ser mayor de 18 años','err');return;}
 
   const registro={
     disciplina:disc,
+    rol:rol,
     tipo:document.getElementById('f_tipo').value,
     nombres:document.getElementById('f_nombres').value.trim(),
     apellidos:document.getElementById('f_apellidos').value.trim(),
@@ -354,7 +419,7 @@ function agregarParticipante(){
   });
 }
 function limpiarForm(){
-  ['f_tipo','f_nombres','f_apellidos','f_cedula','f_genero','f_nacimiento','f_ingreso','f_sangre','f_email','f_operadora','f_telefono','f_tsup','f_tinf','f_tzap','f_unidad','f_jefe'].forEach(id=>document.getElementById(id).value='');
+  ['f_rol','f_tipo','f_nombres','f_apellidos','f_cedula','f_genero','f_nacimiento','f_ingreso','f_sangre','f_email','f_operadora','f_telefono','f_tsup','f_tinf','f_tzap','f_unidad','f_jefe'].forEach(id=>document.getElementById(id).value='');
   calcularCategoria();
 }
 
@@ -362,6 +427,11 @@ function limpiarForm(){
 function pill(cat){
   const map={'Libre':'pill-libre','Máster':'pill-master','Senior':'pill-senior','Gran Senior':'pill-gran'};
   return `<span class="pill ${map[cat]||''}">${cat||'—'}</span>`;
+}
+function rolPill(rol){
+  rol=rol||'Jugador';
+  const cls = rol==='Jugador' ? 'rol-jugador' : 'rol-delegado';
+  return `<span class="pill ${cls}">${rol}</span>`;
 }
 
 /* ====== TABLA DELEGADO ====== */
@@ -378,6 +448,7 @@ function recargarTabla(){
       <td>${i+1}</td>
       <td><b>${p.nombres} ${p.apellidos}</b></td>
       <td>${p.cedula}</td>
+      <td>${rolPill(p.rol)}</td>
       <td>${p.genero}</td>
       <td>${p.nacimiento||'—'}</td>
       <td>${pill(p.categoria)}</td>
@@ -411,6 +482,22 @@ function recargarRRHH(){
   const fg=document.getElementById('filtroGenero').value;
   const fc=document.getElementById('filtroCat').value;
   const ft=document.getElementById('filtroTexto').value.toLowerCase();
+
+  // Delegado/Técnico destacado al filtrar una disciplina
+  const dd=document.getElementById('delegadoDestacado');
+  if(fd){
+    const delegados=DB.filter(p=>p.disciplina===fd && (p.rol||'Jugador')==='Delegado/Técnico');
+    if(delegados.length){
+      const nombres=delegados.map(d=>d.nombres+' '+d.apellidos+(d.telefono?' ('+d.telefono+')':'')).join(' · ');
+      dd.className='deleg-destacado';
+      dd.innerHTML='<span class="ico">👤</span><div><span class="rotulo">Delegado/Técnico de '+fd+'</span><span class="nombre">'+nombres+'</span></div>';
+    }else{
+      dd.className='deleg-destacado sin';
+      dd.innerHTML='<span class="ico">⚠️</span><div><span class="rotulo">'+fd+'</span><span class="nombre">Aún no se ha registrado un delegado/técnico para esta disciplina</span></div>';
+    }
+  }else{
+    dd.className=''; dd.innerHTML='';
+  }
   let lista=DB.filter(p=>
     (!fd||p.disciplina===fd)&&(!fg||p.genero===fg)&&(!fc||p.categoria===fc)&&
     (!ft||(p.nombres+' '+p.apellidos).toLowerCase().includes(ft)||p.cedula.includes(ft))
@@ -424,6 +511,7 @@ function recargarRRHH(){
       <td><b>${p.disciplina}</b></td>
       <td>${p.nombres} ${p.apellidos}</td>
       <td>${p.cedula}</td>
+      <td>${rolPill(p.rol)}</td>
       <td>${p.genero}</td>
       <td>${pill(p.categoria)}</td>
       <td>${p.tipo||'—'}</td>
@@ -436,7 +524,7 @@ function recargarRRHH(){
 }
 
 /* ====== EXPORTAR CSV ====== */
-const COLS=[['disciplina','Disciplina'],['tipo','Tipo de Persona'],['nombres','Nombres'],['apellidos','Apellidos'],['cedula','Cedula'],['genero','Género'],['nacimiento','Fecha de nacimiento'],['ingreso','Fecha Ingreso'],['sangre','T. Sangre'],['email','Email'],['operadora','Sede'],['telefono','Teléfono Móvil'],['tsup','Talla Superior'],['tinf','Talla Inferior'],['tzap','Talla Zapatos'],['unidad','Unidad/Gerencia/Cargo'],['jefe','Jefe Inmediato'],['categoria','Categoria']];
+const COLS=[['disciplina','Disciplina'],['rol','Rol'],['tipo','Tipo de Persona'],['nombres','Nombres'],['apellidos','Apellidos'],['cedula','Cedula'],['genero','Género'],['nacimiento','Fecha de nacimiento'],['ingreso','Fecha Ingreso'],['sangre','T. Sangre'],['email','Email'],['operadora','Sede'],['telefono','Teléfono Móvil'],['tsup','Talla Superior'],['tinf','Talla Inferior'],['tzap','Talla Zapatos'],['unidad','Unidad/Gerencia/Cargo'],['jefe','Jefe Inmediato'],['categoria','Categoria']];
 function aCSV(lista){
   const sep=';'; // Excel español
   let txt=COLS.map(c=>c[1]).join(sep)+'\r\n';
@@ -483,7 +571,7 @@ function aplicarEstadoLapso(){
     banner.innerHTML='<span class="ico">🗓️</span> Inscripciones abiertas hasta el '+fechaTxt+' (inclusive).';
   }
   // Deshabilitar el formulario de carga si cerró
-  const ids=['f_tipo','f_nombres','f_apellidos','f_cedula','f_genero','f_nacimiento','f_ingreso','f_sangre','f_email','f_operadora','f_telefono','f_tsup','f_tinf','f_tzap','f_unidad','f_jefe'];
+  const ids=['f_rol','f_tipo','f_nombres','f_apellidos','f_cedula','f_genero','f_nacimiento','f_ingreso','f_sangre','f_email','f_operadora','f_telefono','f_tsup','f_tinf','f_tzap','f_unidad','f_jefe'];
   ids.forEach(id=>{const el=document.getElementById(id); if(el) el.disabled=cerrada;});
   document.querySelectorAll('#delegado .btn-primario').forEach(b=>{
     b.disabled=cerrada;
