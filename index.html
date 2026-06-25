@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inscripción Juegos Interempresas CVM 2026</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<style>
+  :root{
+    --tinta:#0d1b2a; --acero:#1b3a4b; --bronce:#c9963f; --bronce-claro:#f0e2c4;
+    --verde:#2e7d50; --verde-bg:#e6f0ea; --rojo:#b3261e; --rojo-bg:#f7e4e2;
+    --gris:#5b6770; --linea:#d6dbe0; --papel:#f7f8fa; --blanco:#ffffff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',system-ui,Arial,sans-serif;background:var(--papel);color:var(--tinta);line-height:1.5}
+  .wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+
+  header{background:linear-gradient(120deg,var(--tinta),var(--acero));color:#fff;padding:22px 0 18px;border-bottom:4px solid var(--bronce)}
+  header .wrap{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .escudo{width:46px;height:46px;border:2px solid var(--bronce);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--bronce);font-size:18px;letter-spacing:1px;flex-shrink:0}
+  header h1{font-size:20px;font-weight:700;letter-spacing:.3px}
+  header p{font-size:12.5px;opacity:.8;margin-top:2px}
+
+  .tabs{display:flex;gap:4px;margin-left:auto}
+  .tab{background:rgba(255,255,255,.1);color:#fff;border:none;padding:9px 16px;border-radius:8px 8px 0 0;cursor:pointer;font-size:13.5px;font-weight:600;opacity:.7;transition:.15s}
+  .tab.activa{background:var(--papel);color:var(--tinta);opacity:1}
+
+  main{padding:22px 0 60px}
+  .panel{display:none}
+  .panel.activo{display:block;animation:fade .25s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  .card{background:var(--blanco);border:1px solid var(--linea);border-radius:12px;padding:20px;margin-bottom:18px;box-shadow:0 1px 3px rgba(13,27,42,.05)}
+  .card h2{font-size:15px;color:var(--acero);margin-bottom:4px;display:flex;align-items:center;gap:8px}
+  .card h2 .num{background:var(--bronce);color:#fff;width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800}
+  .card .sub{font-size:12.5px;color:var(--gris);margin-bottom:16px}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:13px}
+  .campo{display:flex;flex-direction:column;gap:4px}
+  .campo label{font-size:12px;font-weight:600;color:var(--acero)}
+  .campo label .req{color:var(--rojo)}
+  .campo input,.campo select{padding:9px 10px;border:1px solid var(--linea);border-radius:7px;font-size:13.5px;font-family:inherit;background:#fcfcfd}
+  .campo input:focus,.campo select:focus{outline:none;border-color:var(--bronce);box-shadow:0 0 0 3px var(--bronce-claro)}
+  .campo .hint{font-size:11px;color:var(--gris)}
+  .cat-auto{font-size:12px;font-weight:700;padding:4px 8px;border-radius:6px;background:var(--verde-bg);color:var(--verde);display:inline-block;width:fit-content}
+
+  .btn{border:none;border-radius:8px;padding:11px 20px;font-size:13.5px;font-weight:700;cursor:pointer;transition:.15s;font-family:inherit}
+  .btn-primario{background:var(--bronce);color:#fff}
+  .btn-primario:hover{background:#b3842f}
+  .btn-secundario{background:var(--acero);color:#fff}
+  .btn-secundario:hover{background:#142b38}
+  .btn-fantasma{background:transparent;color:var(--gris);border:1px solid var(--linea)}
+  .btn-fantasma:hover{background:#f0f2f4}
+  .btn-peligro{background:transparent;color:var(--rojo);border:1px solid var(--rojo);padding:6px 12px;font-size:12px}
+  .btn-peligro:hover{background:var(--rojo-bg)}
+  .acciones{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+
+  .alerta{padding:11px 14px;border-radius:8px;font-size:13px;margin-bottom:14px;display:none}
+  .alerta.ok{background:var(--verde-bg);color:var(--verde);border:1px solid #b6d8c4;display:block}
+  .alerta.err{background:var(--rojo-bg);color:var(--rojo);border:1px solid #e8b9b4;display:block}
+
+  .tabla-wrap{overflow-x:auto;border:1px solid var(--linea);border-radius:10px}
+  table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:760px}
+  th{background:var(--acero);color:#fff;text-align:left;padding:10px 11px;font-weight:600;white-space:nowrap;position:sticky;top:0}
+  td{padding:9px 11px;border-bottom:1px solid var(--linea);white-space:nowrap}
+  tr:nth-child(even) td{background:#fafbfc}
+  tr:hover td{background:var(--bronce-claro)}
+  .pill{padding:2px 9px;border-radius:20px;font-size:11px;font-weight:700}
+  .pill-libre{background:#e3eaf2;color:#2c4a6b}
+  .pill-master{background:#efe3f2;color:#6b2c63}
+  .pill-senior{background:#f2ebe3;color:#6b4a2c}
+  .pill-gran{background:#e3f2ef;color:#2c6b5f}
+  .vacio{text-align:center;color:var(--gris);padding:34px;font-size:13.5px}
+
+  .resumen{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+  .stat{background:var(--blanco);border:1px solid var(--linea);border-left:4px solid var(--bronce);border-radius:9px;padding:13px 15px}
+  .stat .n{font-size:24px;font-weight:800;color:var(--acero)}
+  .stat .l{font-size:11.5px;color:var(--gris);text-transform:uppercase;letter-spacing:.4px;margin-top:2px}
+
+  .filtros{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+  .filtros select,.filtros input{padding:8px 10px;border:1px solid var(--linea);border-radius:7px;font-size:13px;font-family:inherit}
+
+  .barra-deleg{background:var(--bronce-claro);border:1px solid #e3d3a8;border-radius:10px;padding:13px 16px;margin-bottom:18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+  .barra-deleg .et{font-size:12px;color:#7a5e1f;font-weight:600}
+  .barra-deleg select{padding:8px 11px;border:1px solid #d8c389;border-radius:7px;font-size:13.5px;font-weight:600;background:#fff;color:var(--tinta)}
+
+  .nota{background:#fff;border:1px dashed var(--linea);border-radius:10px;padding:14px 16px;font-size:12.5px;color:var(--gris);margin-top:20px;line-height:1.7}
+  .nota b{color:var(--acero)}
+  footer{text-align:center;padding:20px;font-size:11.5px;color:var(--gris)}
+  @media(max-width:560px){.tabs{margin-left:0;width:100%}.tab{flex:1}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="escudo">CVM</div>
+    <div>
+      <h1>Juegos Interempresas 2026</h1>
+      <p>Corporación Venezolana de Minería · Sistema de inscripción por delegados</p>
+    </div>
+    <div class="tabs">
+      <button class="tab activa" onclick="verPanel('delegado',this)">Delegado</button>
+      <button class="tab" onclick="verPanel('rrhh',this)">RR.HH.</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ============ PANEL DELEGADO ============ -->
+  <section id="delegado" class="panel activo">
+    <div class="barra-deleg">
+      <span class="et">Disciplina del delegado:</span>
+      <select id="disciplinaDeleg" onchange="recargarTabla()"></select>
+      <span class="et" id="contadorDeleg" style="margin-left:auto"></span>
+    </div>
+
+    <div class="card">
+      <h2><span class="num">+</span> Agregar participante</h2>
+      <p class="sub">Completa los datos del jugador. La categoría se calcula sola según la fecha de nacimiento.</p>
+      <div id="alertaForm" class="alerta"></div>
+
+      <div class="grid">
+        <div class="campo"><label>Tipo de Persona <span class="req">*</span></label>
+          <select id="f_tipo"><option value="">—</option><option>Trabajador Fijo</option><option>Contratado</option><option>Jubilado</option></select></div>
+        <div class="campo"><label>Nombres <span class="req">*</span></label><input id="f_nombres" type="text"></div>
+        <div class="campo"><label>Apellidos <span class="req">*</span></label><input id="f_apellidos" type="text"></div>
+        <div class="campo"><label>Cédula (DNI) <span class="req">*</span></label><input id="f_cedula" type="text" inputmode="numeric" placeholder="Ej: 12345678"></div>
+        <div class="campo"><label>Género <span class="req">*</span></label>
+          <select id="f_genero"><option value="">—</option><option>Masculino</option><option>Femenino</option></select></div>
+        <div class="campo"><label>Fecha de nacimiento <span class="req">*</span></label><input id="f_nacimiento" type="date" onchange="calcularCategoria()"></div>
+        <div class="campo"><label>Fecha de ingreso</label><input id="f_ingreso" type="date"></div>
+        <div class="campo"><label>Tipo de sangre</label>
+          <select id="f_sangre"><option value="">—</option><option>O+</option><option>O−</option><option>A+</option><option>A−</option><option>B+</option><option>B−</option><option>AB+</option><option>AB−</option></select></div>
+        <div class="campo"><label>Email</label><input id="f_email" type="email" placeholder="correo@cvm.gob.ve"></div>
+        <div class="campo"><label>Operadora</label>
+          <select id="f_operadora"><option value="">—</option><option>Movistar</option><option>Digitel</option><option>Movilnet</option></select></div>
+        <div class="campo"><label>Teléfono Móvil <span class="req">*</span></label><input id="f_telefono" type="tel" placeholder="04XX-XXXXXXX"></div>
+        <div class="campo"><label>Talla Superior</label>
+          <select id="f_tsup"><option value="">—</option><option>XS</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>XXL</option><option>XXXL</option></select></div>
+        <div class="campo"><label>Talla Inferior</label><input id="f_tinf" type="text" placeholder="Ej: 32"></div>
+        <div class="campo"><label>Talla de Zapatos</label><input id="f_tzap" type="text" placeholder="Ej: 41"></div>
+        <div class="campo"><label>Unidad / Gerencia / Cargo <span class="req">*</span></label><input id="f_unidad" type="text"></div>
+        <div class="campo"><label>Jefe Inmediato / Directo</label><input id="f_jefe" type="text"></div>
+        <div class="campo"><label>Categoría (automática)</label>
+          <span id="f_categoria" class="cat-auto">Indica la fecha de nacimiento</span></div>
+      </div>
+
+      <div class="acciones">
+        <button class="btn btn-primario" onclick="agregarParticipante()">Agregar participante</button>
+        <button class="btn btn-fantasma" onclick="limpiarForm()">Limpiar campos</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="num">≡</span> Participantes inscritos</h2>
+      <p class="sub" id="subTabla">Lista de tu disciplina.</p>
+      <div class="tabla-wrap">
+        <table id="tablaDeleg">
+          <thead><tr>
+            <th>#</th><th>Nombres y Apellidos</th><th>Cédula</th><th>Género</th><th>Nacimiento</th><th>Categoría</th><th>Teléfono</th><th>Unidad/Gerencia</th><th></th>
+          </tr></thead>
+          <tbody id="cuerpoDeleg"></tbody>
+        </table>
+      </div>
+      <div class="acciones">
+        <button class="btn btn-secundario" onclick="exportarDisciplina()">Descargar mi disciplina (CSV)</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PANEL RRHH ============ -->
+  <section id="rrhh" class="panel">
+    <div class="resumen" id="resumenStats"></div>
+
+    <div class="card">
+      <h2><span class="num">★</span> Consolidado general</h2>
+      <p class="sub">Todas las inscripciones cargadas por los delegados.</p>
+      <div class="filtros">
+        <select id="filtroDisc" onchange="recargarRRHH()"><option value="">Todas las disciplinas</option></select>
+        <select id="filtroGenero" onchange="recargarRRHH()"><option value="">Ambos géneros</option><option>Masculino</option><option>Femenino</option></select>
+        <select id="filtroCat" onchange="recargarRRHH()"><option value="">Todas las categorías</option><option>Libre</option><option>Máster</option><option>Senior</option><option>Gran Senior</option></select>
+        <input id="filtroTexto" type="text" placeholder="Buscar nombre o cédula…" oninput="recargarRRHH()">
+      </div>
+      <div class="tabla-wrap">
+        <table id="tablaRRHH">
+          <thead><tr>
+            <th>#</th><th>Disciplina</th><th>Nombres y Apellidos</th><th>Cédula</th><th>Género</th><th>Categoría</th><th>Tipo</th><th>Teléfono</th><th>Email</th><th>Unidad/Gerencia</th><th></th>
+          </tr></thead>
+          <tbody id="cuerpoRRHH"></tbody>
+        </table>
+      </div>
+      <div class="acciones">
+        <button class="btn btn-primario" onclick="exportarTodo()">Exportar todo a Excel (CSV)</button>
+        <button class="btn btn-fantasma" onclick="exportarFiltrado()">Exportar lo filtrado</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="nota">
+    <b>Cómo funciona este prototipo.</b> Ahora mismo guarda los datos en este navegador para que pruebes el flujo completo. Para que sea un sistema real con link compartido entre delegados y RR.HH., se conecta a <b>Firebase Realtime Database</b> (igual que tu sistema personal-choco-cvm): cada delegado abre el mismo enlace, carga su disciplina, y RR.HH. ve todo consolidado en tiempo real. Las marcas <b>// FIREBASE</b> en el código indican dónde se enchufa.
+  </div>
+</main>
+
+<footer>Juegos Interempresas CVM 2026 · Coordinación de Gestión Humana</footer>
+
+<script>
+/* ====== DATOS ====== */
+const DISCIPLINAS = ['AJEDREZ','ATLETISMO','BÉISBOL 5','BOLAS CRIOLLAS','DOMINÓ','LA VOZ','FÚTBOL CAMPO','FÚTBOL DE SALÓN','POOL','SÓFTBOL','TENIS DE MESA','TRUCO','VOLEIBOL DE SALA','VOLEIBOL DE ARENA'];
+
+/* ====== FIREBASE ====== */
+const firebaseConfig = {
+  apiKey: "AIzaSyCpBTc4CZqytwP3j1nM2_3EXEp3aNzL2JY",
+  authDomain: "interempresas-cvm-2026.firebaseapp.com",
+  databaseURL: "https://interempresas-cvm-2026-default-rtdb.firebaseio.com",
+  projectId: "interempresas-cvm-2026",
+  storageBucket: "interempresas-cvm-2026.firebasestorage.app",
+  messagingSenderId: "694354655770",
+  appId: "1:694354655770:web:780c959db2292362f96fa3"
+};
+firebase.initializeApp(firebaseConfig);
+const dbRef = firebase.database().ref('inscripciones');
+
+// DB en memoria, sincronizada con Firebase en tiempo real
+let DB = [];
+let DB_KEYS = []; // claves Firebase paralelas a DB
+
+// Escucha cambios en tiempo real (cualquier delegado que cargue, todos lo ven)
+dbRef.on('value', (snapshot)=>{
+  DB = []; DB_KEYS = [];
+  const data = snapshot.val();
+  if(data){
+    Object.keys(data).forEach(k=>{ DB_KEYS.push(k); DB.push(data[k]); });
+  }
+  recargarTabla();
+  if(document.getElementById('rrhh').classList.contains('activo')) recargarRRHH();
+}, (err)=>{
+  console.error('Error Firebase:', err);
+  alerta('No se pudo conectar a la base de datos. Revisa tu internet.','err');
+});
+
+function guardarEnFirebase(registro){
+  return dbRef.push(registro); // genera clave única y notifica a todos
+}
+function eliminarDeFirebase(key){
+  return dbRef.child(key).remove();
+}
+
+/* ====== CATEGORÍA AUTOMÁTICA ====== */
+function edadAl(fechaStr, refStr='2026-12-31'){
+  if(!fechaStr) return null;
+  const n=new Date(fechaStr), ref=new Date(refStr);
+  let e=ref.getFullYear()-n.getFullYear();
+  const m=ref.getMonth()-n.getMonth();
+  if(m<0||(m===0&&ref.getDate()<n.getDate())) e--;
+  return e;
+}
+function categoriaPorEdad(edad){
+  if(edad===null) return '';
+  if(edad>=18&&edad<=29) return 'Libre';
+  if(edad>=30&&edad<=39) return 'Máster';
+  if(edad>=40&&edad<=49) return 'Senior';
+  if(edad>=50) return 'Gran Senior';
+  return 'Menor de 18';
+}
+function calcularCategoria(){
+  const edad=edadAl(document.getElementById('f_nacimiento').value);
+  const cat=categoriaPorEdad(edad);
+  const el=document.getElementById('f_categoria');
+  if(edad===null){el.textContent='Indica la fecha de nacimiento';el.style.background='';el.style.color='';return;}
+  el.textContent = cat + ' · ' + edad + ' años';
+  el.style.background = cat==='Menor de 18' ? 'var(--rojo-bg)' : 'var(--verde-bg)';
+  el.style.color = cat==='Menor de 18' ? 'var(--rojo)' : 'var(--verde)';
+}
+
+/* ====== NAVEGACIÓN ====== */
+function verPanel(id, btn){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('activo'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('activa'));
+  document.getElementById(id).classList.add('activo');
+  btn.classList.add('activa');
+  if(id==='rrhh') recargarRRHH();
+}
+
+/* ====== INICIALIZAR SELECTS ====== */
+function llenarSelects(){
+  const sd=document.getElementById('disciplinaDeleg');
+  const fd=document.getElementById('filtroDisc');
+  DISCIPLINAS.forEach(d=>{
+    sd.insertAdjacentHTML('beforeend',`<option>${d}</option>`);
+    fd.insertAdjacentHTML('beforeend',`<option>${d}</option>`);
+  });
+}
+
+/* ====== AGREGAR PARTICIPANTE ====== */
+function alerta(msg,tipo){
+  const a=document.getElementById('alertaForm');
+  a.className='alerta '+tipo; a.textContent=msg;
+  if(tipo==='ok') setTimeout(()=>{a.className='alerta';},3000);
+}
+function agregarParticipante(){
+  const disc=document.getElementById('disciplinaDeleg').value;
+  const req={f_tipo:'Tipo de persona',f_nombres:'Nombres',f_apellidos:'Apellidos',f_cedula:'Cédula',f_genero:'Género',f_nacimiento:'Fecha de nacimiento',f_telefono:'Teléfono',f_unidad:'Unidad/Gerencia'};
+  for(const [id,nom] of Object.entries(req)){
+    if(!document.getElementById(id).value.trim()){alerta('Falta: '+nom,'err');return;}
+  }
+  const ced=document.getElementById('f_cedula').value.trim();
+  if(DB.some(p=>p.cedula===ced && p.disciplina===disc)){alerta('Esta cédula ya está inscrita en '+disc,'err');return;}
+  const edad=edadAl(document.getElementById('f_nacimiento').value);
+  if(edad<18){alerta('El participante debe ser mayor de 18 años','err');return;}
+
+  const registro={
+    disciplina:disc,
+    tipo:document.getElementById('f_tipo').value,
+    nombres:document.getElementById('f_nombres').value.trim(),
+    apellidos:document.getElementById('f_apellidos').value.trim(),
+    cedula:ced,
+    genero:document.getElementById('f_genero').value,
+    nacimiento:document.getElementById('f_nacimiento').value,
+    ingreso:document.getElementById('f_ingreso').value,
+    sangre:document.getElementById('f_sangre').value,
+    email:document.getElementById('f_email').value.trim(),
+    operadora:document.getElementById('f_operadora').value,
+    telefono:document.getElementById('f_telefono').value.trim(),
+    tsup:document.getElementById('f_tsup').value,
+    tinf:document.getElementById('f_tinf').value.trim(),
+    tzap:document.getElementById('f_tzap').value.trim(),
+    unidad:document.getElementById('f_unidad').value.trim(),
+    jefe:document.getElementById('f_jefe').value.trim(),
+    categoria:categoriaPorEdad(edad),
+    registrado:new Date().toISOString()
+  };
+  guardarEnFirebase(registro).then(()=>{
+    limpiarForm();
+    alerta('Participante agregado a '+disc,'ok');
+    // la tabla se actualiza sola por el listener on('value')
+  }).catch(err=>{
+    alerta('No se pudo guardar: '+err.message,'err');
+  });
+}
+function limpiarForm(){
+  ['f_tipo','f_nombres','f_apellidos','f_cedula','f_genero','f_nacimiento','f_ingreso','f_sangre','f_email','f_operadora','f_telefono','f_tsup','f_tinf','f_tzap','f_unidad','f_jefe'].forEach(id=>document.getElementById(id).value='');
+  calcularCategoria();
+}
+
+/* ====== PILL CATEGORÍA ====== */
+function pill(cat){
+  const map={'Libre':'pill-libre','Máster':'pill-master','Senior':'pill-senior','Gran Senior':'pill-gran'};
+  return `<span class="pill ${map[cat]||''}">${cat||'—'}</span>`;
+}
+
+/* ====== TABLA DELEGADO ====== */
+function recargarTabla(){
+  const disc=document.getElementById('disciplinaDeleg').value;
+  const lista=DB.filter(p=>p.disciplina===disc);
+  const cuerpo=document.getElementById('cuerpoDeleg');
+  document.getElementById('contadorDeleg').textContent = lista.length+' inscrito'+(lista.length!==1?'s':'');
+  document.getElementById('subTabla').textContent = 'Lista de '+disc+'.';
+  if(!lista.length){cuerpo.innerHTML=`<tr><td colspan="9" class="vacio">Aún no hay participantes en ${disc}. Agrega el primero arriba.</td></tr>`;return;}
+  cuerpo.innerHTML=lista.map((p,i)=>{
+    const idx=DB.indexOf(p);
+    return `<tr>
+      <td>${i+1}</td>
+      <td><b>${p.nombres} ${p.apellidos}</b></td>
+      <td>${p.cedula}</td>
+      <td>${p.genero}</td>
+      <td>${p.nacimiento||'—'}</td>
+      <td>${pill(p.categoria)}</td>
+      <td>${p.telefono||'—'}</td>
+      <td>${p.unidad||'—'}</td>
+      <td><button class="btn-peligro" onclick="eliminar(${idx})">Quitar</button></td>
+    </tr>`;
+  }).join('');
+}
+function eliminar(idx){
+  if(!confirm('¿Quitar a '+DB[idx].nombres+' '+DB[idx].apellidos+'?'))return;
+  const key=DB_KEYS[idx];
+  eliminarDeFirebase(key).catch(err=>alerta('No se pudo eliminar: '+err.message,'err'));
+  // la tabla se actualiza sola por el listener
+}
+
+/* ====== PANEL RRHH ====== */
+function recargarRRHH(){
+  // stats
+  const stats=document.getElementById('resumenStats');
+  const porDisc={};
+  DB.forEach(p=>porDisc[p.disciplina]=(porDisc[p.disciplina]||0)+1);
+  const totalDisc=Object.keys(porDisc).length;
+  stats.innerHTML=`
+    <div class="stat"><div class="n">${DB.length}</div><div class="l">Inscritos totales</div></div>
+    <div class="stat"><div class="n">${totalDisc}</div><div class="l">Disciplinas activas</div></div>
+    <div class="stat"><div class="n">${DB.filter(p=>p.genero==='Masculino').length}</div><div class="l">Masculino</div></div>
+    <div class="stat"><div class="n">${DB.filter(p=>p.genero==='Femenino').length}</div><div class="l">Femenino</div></div>`;
+
+  const fd=document.getElementById('filtroDisc').value;
+  const fg=document.getElementById('filtroGenero').value;
+  const fc=document.getElementById('filtroCat').value;
+  const ft=document.getElementById('filtroTexto').value.toLowerCase();
+  let lista=DB.filter(p=>
+    (!fd||p.disciplina===fd)&&(!fg||p.genero===fg)&&(!fc||p.categoria===fc)&&
+    (!ft||(p.nombres+' '+p.apellidos).toLowerCase().includes(ft)||p.cedula.includes(ft))
+  );
+  const cuerpo=document.getElementById('cuerpoRRHH');
+  if(!lista.length){cuerpo.innerHTML=`<tr><td colspan="11" class="vacio">No hay inscripciones que coincidan con el filtro.</td></tr>`;return;}
+  cuerpo.innerHTML=lista.map((p,i)=>{
+    const idx=DB.indexOf(p);
+    return `<tr>
+      <td>${i+1}</td>
+      <td><b>${p.disciplina}</b></td>
+      <td>${p.nombres} ${p.apellidos}</td>
+      <td>${p.cedula}</td>
+      <td>${p.genero}</td>
+      <td>${pill(p.categoria)}</td>
+      <td>${p.tipo||'—'}</td>
+      <td>${p.telefono||'—'}</td>
+      <td>${p.email||'—'}</td>
+      <td>${p.unidad||'—'}</td>
+      <td><button class="btn-peligro" onclick="eliminar(${idx})">Quitar</button></td>
+    </tr>`;
+  }).join('');
+}
+
+/* ====== EXPORTAR CSV ====== */
+const COLS=[['disciplina','Disciplina'],['tipo','Tipo de Persona'],['nombres','Nombres'],['apellidos','Apellidos'],['cedula','Cedula'],['genero','Género'],['nacimiento','Fecha de nacimiento'],['ingreso','Fecha Ingreso'],['sangre','T. Sangre'],['email','Email'],['operadora','Operadora'],['telefono','Teléfono Móvil'],['tsup','Talla Superior'],['tinf','Talla Inferior'],['tzap','Talla Zapatos'],['unidad','Unidad/Gerencia/Cargo'],['jefe','Jefe Inmediato'],['categoria','Categoria']];
+function aCSV(lista){
+  const sep=';'; // Excel español
+  let txt=COLS.map(c=>c[1]).join(sep)+'\r\n';
+  lista.forEach(p=>{
+    txt+=COLS.map(c=>{
+      let v=(p[c[0]]||'').toString().replace(/"/g,'""');
+      return /[;"\r\n]/.test(v)?`"${v}"`:v;
+    }).join(sep)+'\r\n';
+  });
+  return '\uFEFF'+txt; // BOM para acentos
+}
+function descargar(nombre,contenido){
+  const a=document.createElement('a');
+  a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(contenido);
+  a.download=nombre; a.click();
+}
+function exportarDisciplina(){
+  const disc=document.getElementById('disciplinaDeleg').value;
+  const lista=DB.filter(p=>p.disciplina===disc);
+  if(!lista.length){alerta('No hay participantes que exportar','err');return;}
+  descargar('Inscripcion_'+disc.replace(/ /g,'_')+'.csv',aCSV(lista));
+}
+function exportarTodo(){
+  if(!DB.length){alert('No hay inscripciones cargadas');return;}
+  descargar('Inscripciones_Interempresas_2026.csv',aCSV(DB));
+}
+function exportarFiltrado(){
+  const fd=document.getElementById('filtroDisc').value,fg=document.getElementById('filtroGenero').value,fc=document.getElementById('filtroCat').value,ft=document.getElementById('filtroTexto').value.toLowerCase();
+  const lista=DB.filter(p=>(!fd||p.disciplina===fd)&&(!fg||p.genero===fg)&&(!fc||p.categoria===fc)&&(!ft||(p.nombres+' '+p.apellidos).toLowerCase().includes(ft)||p.cedula.includes(ft)));
+  if(!lista.length){alert('No hay datos filtrados que exportar');return;}
+  descargar('Inscripciones_filtradas.csv',aCSV(lista));
+}
+
+/* ====== ARRANQUE ====== */
+llenarSelects();
+calcularCategoria();
+// La tabla se llena automáticamente cuando Firebase responde (listener on('value'))
+</script>
+</body>
+</html>
