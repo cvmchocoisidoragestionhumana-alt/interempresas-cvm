@@ -267,8 +267,8 @@ function validarClave(){
 const DISCIPLINAS = ['AJEDREZ','ATLETISMO','BÉISBOL 5','BOLAS CRIOLLAS','DOMINÓ','LA VOZ','FÚTBOL CAMPO','FÚTBOL DE SALÓN','POOL','SÓFTBOL','TENIS DE MESA','TRUCO','VOLEIBOL DE SALA','VOLEIBOL DE ARENA'];
 
 /* ====== LAPSO DE INSCRIPCIÓN ====== */
-// Cierre: 10 de julio de 2026, 23:59:59 (hora Venezuela, UTC-4)
-const FECHA_CIERRE = new Date('2026-07-10T23:59:59-04:00');
+// Cierre: 25 de julio de 2026, 23:59:59 (hora Venezuela, UTC-4)
+const FECHA_CIERRE = new Date('2026-07-25T23:59:59-04:00');
 function inscripcionCerrada(){ return new Date() > FECHA_CIERRE; }
 
 /* ====== FIREBASE ====== */
@@ -355,7 +355,7 @@ function alerta(msg,tipo){
 }
 function agregarParticipante(){
   if(inscripcionCerrada()){
-    alerta('El periodo de inscripción cerró el 10 de julio de 2026. Ya no se pueden agregar participantes.','err');
+    alerta('El periodo de inscripción cerró el 25 de julio de 2026. Ya no se pueden agregar participantes.','err');
     return;
   }
   const disc=document.getElementById('disciplinaDeleg').value;
@@ -557,7 +557,7 @@ function exportarFiltrado(){
 function aplicarEstadoLapso(){
   const banner=document.getElementById('bannerLapso');
   const cerrada=inscripcionCerrada();
-  const fechaTxt='10 de julio de 2026';
+  const fechaTxt='25 de julio de 2026';
   if(cerrada){
     banner.className='banner-lapso banner-cerrado';
     banner.innerHTML='<span class="ico">🔒</span> El periodo de inscripción cerró el '+fechaTxt+'. Ya no se pueden agregar participantes.';
